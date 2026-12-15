@@ -37,7 +37,7 @@ window.SMART_PLATFORM_CONFIG = {
       order: 3
     },
     {
-      id: "fex-garage",
+      id: "car-garage",
       name: "FEX Garage",
       description: "Fordon, service och underhåll.",
       url: "https://felixsorenson-crypto.github.io/FEX-Garage/",
