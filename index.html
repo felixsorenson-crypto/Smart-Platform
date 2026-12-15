@@ -21,10 +21,6 @@
 
 * { box-sizing:border-box; }
 
-html {
-  scroll-behavior:smooth;
-}
-
 body {
   margin:0;
   min-height:100vh;
@@ -46,7 +42,7 @@ header {
   justify-content:space-between;
   align-items:center;
   gap:20px;
-  margin-bottom:55px;
+  margin-bottom:30px;
 }
 
 .brand {
@@ -184,12 +180,11 @@ button:hover { filter:brightness(1.12); }
 }
 
 .panel {
-  margin-top:35px;
+  margin:0 0 30px;
   padding:22px;
   border:1px solid var(--border);
   border-radius:17px;
   background:var(--panel);
-  scroll-margin-top:0;
 }
 
 .panel h3 { margin-top:0; }
@@ -242,7 +237,7 @@ footer {
   header {
     align-items:flex-start;
     flex-direction:column;
-    margin-bottom:35px;
+    margin-bottom:25px;
   }
 
   .account {
@@ -278,18 +273,7 @@ footer {
   </div>
 </header>
 
-<section class="hero">
-  <div class="eyebrow">Din digitala verktygslåda</div>
-  <h2>Vad vill du göra idag?</h2>
-  <p>
-    Dina appar samlade på ett ställe.
-    Du kan även öppna varje app direkt utan att
-    besöka Smart Platform.
-  </p>
-</section>
-
-<section class="grid" id="appGrid"></section>
-
+<!-- KONTOPANELEN LIGGER NU HÖGST UPP -->
 <section class="panel hidden" id="authPanel">
   <h3>Skapa konto eller logga in</h3>
 
@@ -317,6 +301,18 @@ footer {
 
   <div class="message" id="authMessage"></div>
 </section>
+
+<section class="hero">
+  <div class="eyebrow">Din digitala verktygslåda</div>
+  <h2>Vad vill du göra idag?</h2>
+  <p>
+    Dina appar samlade på ett ställe.
+    Du kan även öppna varje app direkt utan att
+    besöka Smart Platform.
+  </p>
+</section>
+
+<section class="grid" id="appGrid"></section>
 
 <footer>
   Smart Platform · Gemensam inloggning och molnlagring
@@ -395,16 +391,9 @@ SmartPlatform.auth.onChange((event,session) => {
   updateAccount(session?.user || null);
 });
 
-// Öppna kontopanelen och scrolla den till skärmens överkant
+// Visa kontopanelen på sin nya plats, utan scrollning
 document.getElementById("showAuth").onclick = () => {
   panel.classList.remove("hidden");
-
-  requestAnimationFrame(() => {
-    panel.scrollIntoView({
-      behavior:"smooth",
-      block:"start"
-    });
-  });
 };
 
 document.getElementById("closeAuth").onclick = () => {
