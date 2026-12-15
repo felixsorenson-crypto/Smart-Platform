@@ -24,7 +24,7 @@ window.SMART_PLATFORM_CONFIG = {
       icon: "📈",
       active: true,
       visible: true,
-      order: 1
+      order: 2
     },
     {
       id: "drinks",
@@ -54,7 +54,7 @@ window.SMART_PLATFORM_CONFIG = {
       icon: "💰",
       active: true,
       visible: true,
-      order: 2
+      order: 1
     }
   ]
 };
