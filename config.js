@@ -44,7 +44,7 @@ window.SMART_PLATFORM_CONFIG = {
       icon: "🚐",
       active: true,
       visible: true,
-      order: 5
+      order: 1
     },
     {
       id: "min-ekonomi",
@@ -54,7 +54,7 @@ window.SMART_PLATFORM_CONFIG = {
       icon: "💰",
       active: true,
       visible: true,
-      order: 1
+      order: 5
     }
   ]
 };
