@@ -334,14 +334,22 @@ footer {
     message.style.color = error ? "#ff9999" : "var(--green)";
   }
 
-  function loadScript(src) {
+  function loadScript(src, isModule=false) {
     return new Promise((resolve, reject) => {
       const script = document.createElement("script");
+
+      if (isModule) {
+        script.type = "module";
+      }
+
       script.src = src;
+
       script.onload = resolve;
+
       script.onerror = () => reject(
         new Error("Kunde inte ladda " + src)
       );
+
       document.head.appendChild(script);
     });
   }
@@ -360,13 +368,15 @@ footer {
   function renderApps(config) {
     if (!config || !Array.isArray(config.apps)) {
       grid.innerHTML =
-        '<p style="color:#ff9999">Kunde inte läsa apparna från config.js. Kontrollera filen.</p>';
+        '<p style="color:#ff9999">Kunde inte läsa apparna från config.js.</p>';
       return;
     }
 
     const apps = config.apps
       .filter(app => app.visible === true)
-      .sort((a, b) => Number(a.order ?? 999) - Number(b.order ?? 999));
+      .sort((a, b) =>
+        Number(a.order ?? 999) - Number(b.order ?? 999)
+      );
 
     if (!apps.length) {
       grid.innerHTML =
@@ -408,27 +418,30 @@ footer {
   };
 
   try {
-    // Ladda alltid den senaste konfigurationen.
+
+    // Ladda alltid senaste config.js.
     await loadScript("./config.js?t=" + Date.now());
 
     const config = window.SMART_PLATFORM_CONFIG;
 
     if (!config) {
-      throw new Error("config.js laddades men saknar SMART_PLATFORM_CONFIG.");
+      throw new Error(
+        "config.js saknar SMART_PLATFORM_CONFIG."
+      );
     }
 
-    // Ladda gemensamma biblioteket efter konfigurationen.
-    await loadScript("./smart-platform.js");
+    // Viktigt: smart-platform.js måste laddas som ES-modul.
+    await loadScript("./smart-platform.js", true);
 
     const SP = window.SmartPlatform;
 
-    renderApps(config);
-
     if (!SP || !SP.auth) {
       throw new Error(
-        "Smart Platform kunde inte laddas. Kontrollera smart-platform.js."
+        "smart-platform.js laddades men SmartPlatform saknas."
       );
     }
+
+    renderApps(config);
 
     try {
       const { data, error } = await SP.auth.getUser();
@@ -436,6 +449,7 @@ footer {
       if (error) throw error;
 
       updateAccount(data?.user || null);
+
     } catch(error) {
       console.error("Kunde inte hämta användare:", error);
       updateAccount(null);
@@ -446,7 +460,7 @@ footer {
         updateAccount(session?.user || null);
       });
     } catch(error) {
-      console.error("Kunde inte starta auth-lyssnaren:", error);
+      console.error("Auth-lyssnaren misslyckades:", error);
     }
 
     document.getElementById("register").onclick = async () => {
@@ -468,8 +482,12 @@ footer {
             ? "Kontot skapades och du är inloggad."
             : "Kontot skapades. Kontrollera din e-post för bekräftelse."
         );
+
       } catch(error) {
-        showMessage(error.message || "Kunde inte skapa konto.", true);
+        showMessage(
+          error.message || "Kunde inte skapa konto.",
+          true
+        );
       }
     };
 
@@ -488,8 +506,12 @@ footer {
         if (error) throw error;
 
         showMessage("Du är inloggad.");
+
       } catch(error) {
-        showMessage(error.message || "Kunde inte logga in.", true);
+        showMessage(
+          error.message || "Kunde inte logga in.",
+          true
+        );
       }
     };
 
@@ -509,8 +531,12 @@ footer {
         showMessage(
           "Om adressen är registrerad får du ett mejl för lösenordsåterställning."
         );
+
       } catch(error) {
-        showMessage(error.message || "Kunde inte skicka återställningsmejl.", true);
+        showMessage(
+          error.message || "Kunde inte skicka återställningsmejl.",
+          true
+        );
       }
     };
 
@@ -521,8 +547,12 @@ footer {
         if (error) throw error;
 
         showMessage("Du är utloggad.");
+
       } catch(error) {
-        showMessage(error.message || "Kunde inte logga ut.", true);
+        showMessage(
+          error.message || "Kunde inte logga ut.",
+          true
+        );
       }
     };
 
@@ -530,9 +560,12 @@ footer {
     console.error("Smart Platform startfel:", error);
 
     grid.innerHTML =
-      '<p style="color:#ff9999">Kunde inte ladda Smart Platform. Kontrollera att config.js och smart-platform.js finns.</p>';
+      '<p style="color:#ff9999">Kunde inte starta Smart Platform. Se felmeddelandet nedan.</p>';
 
-    showMessage(error.message || "Ett fel uppstod vid laddning.", true);
+    showMessage(
+      error.message || "Ett okänt fel uppstod.",
+      true
+    );
   }
 
 })();
