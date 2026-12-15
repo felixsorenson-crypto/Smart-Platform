@@ -14,7 +14,7 @@ window.SMART_PLATFORM_CONFIG = {
       icon: "🌍",
       active: true,
       visible: true,
-      order: 1
+      order: 4
     },
     {
       id: "fire",
@@ -42,9 +42,9 @@ window.SMART_PLATFORM_CONFIG = {
       description: "Fordon, service och underhåll.",
       url: "https://felixsorenson-crypto.github.io/FEX-Garage/",
       icon: "🚐",
-      active: true,
+      active: false,
       visible: false,
-      order: 4
+      order: 5
     },
     {
       id: "min-ekonomi",
@@ -54,7 +54,7 @@ window.SMART_PLATFORM_CONFIG = {
       icon: "💰",
       active: true,
       visible: true,
-      order: 5
+      order: 1
     }
   ]
 };
