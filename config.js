@@ -43,7 +43,7 @@ window.SMART_PLATFORM_CONFIG = {
       url: "https://felixsorenson-crypto.github.io/FEX-Garage/",
       icon: "🚐",
       active: true,
-      visible: true,
+      visible: false,
       order: 4
     },
     {
