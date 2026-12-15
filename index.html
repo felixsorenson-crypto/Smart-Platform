@@ -319,23 +319,6 @@ footer {
 
 </div>
 
-<!-- Gemensam konfiguration och inloggning -->
-<script>
-fetch("./config.js", { cache: "no-store" })
-  .then(response => {
-    if (!response.ok) throw new Error("Kunde inte läsa config.js");
-    return response.text();
-  })
-  .then(code => {
-    const script = document.createElement("script");
-    script.textContent = code;
-    document.head.appendChild(script);
-    window.dispatchEvent(new Event("smart-config-loaded"));
-  })
-  .catch(error => console.error(error));
-</script>
-<script src="./smart-platform.js?v=2"></script>
-
 <script>
 (async function() {
 
@@ -346,12 +329,21 @@ fetch("./config.js", { cache: "no-store" })
   const email = document.getElementById("email");
   const password = document.getElementById("password");
 
-  const config = window.SMART_PLATFORM_CONFIG;
-  const SP = window.SmartPlatform;
-
   function showMessage(text, error=false) {
     message.textContent = text;
     message.style.color = error ? "#ff9999" : "var(--green)";
+  }
+
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = src;
+      script.onload = resolve;
+      script.onerror = () => reject(
+        new Error("Kunde inte ladda " + src)
+      );
+      document.head.appendChild(script);
+    });
   }
 
   function updateAccount(user) {
@@ -365,7 +357,7 @@ fetch("./config.js", { cache: "no-store" })
       .classList.toggle("hidden", !user);
   }
 
-  function renderApps() {
+  function renderApps(config) {
     if (!config || !Array.isArray(config.apps)) {
       grid.innerHTML =
         '<p style="color:#ff9999">Kunde inte läsa apparna från config.js. Kontrollera filen.</p>';
@@ -407,8 +399,6 @@ fetch("./config.js", { cache: "no-store" })
     }).join("");
   }
 
-  renderApps();
-
   document.getElementById("showAuth").onclick = () => {
     panel.classList.remove("hidden");
   };
@@ -417,119 +407,133 @@ fetch("./config.js", { cache: "no-store" })
     panel.classList.add("hidden");
   };
 
-  // Kontrollera att konfigurationen finns
-  if (!config) {
-    showMessage(
-      "config.js kunde inte laddas. Kontrollera filnamn och sökväg.",
-      true
-    );
-    return;
-  }
-
-  // Kontrollera att Smart Platform-biblioteket finns
-  if (!SP || !SP.auth) {
-    showMessage(
-      "Smart Platform kunde inte laddas. Kontrollera att smart-platform.js finns och att den laddas korrekt.",
-      true
-    );
-    return;
-  }
-
   try {
-    const { data, error } = await SP.auth.getUser();
+    // Ladda alltid den senaste konfigurationen.
+    await loadScript("./config.js?t=" + Date.now());
 
-    if (error) throw error;
+    const config = window.SMART_PLATFORM_CONFIG;
 
-    updateAccount(data?.user || null);
+    if (!config) {
+      throw new Error("config.js laddades men saknar SMART_PLATFORM_CONFIG.");
+    }
+
+    // Ladda gemensamma biblioteket efter konfigurationen.
+    await loadScript("./smart-platform.js");
+
+    const SP = window.SmartPlatform;
+
+    renderApps(config);
+
+    if (!SP || !SP.auth) {
+      throw new Error(
+        "Smart Platform kunde inte laddas. Kontrollera smart-platform.js."
+      );
+    }
+
+    try {
+      const { data, error } = await SP.auth.getUser();
+
+      if (error) throw error;
+
+      updateAccount(data?.user || null);
+    } catch(error) {
+      console.error("Kunde inte hämta användare:", error);
+      updateAccount(null);
+    }
+
+    try {
+      SP.auth.onChange((event, session) => {
+        updateAccount(session?.user || null);
+      });
+    } catch(error) {
+      console.error("Kunde inte starta auth-lyssnaren:", error);
+    }
+
+    document.getElementById("register").onclick = async () => {
+      try {
+        if (!email.value.trim() || !password.value) {
+          showMessage("Fyll i e-postadress och lösenord.", true);
+          return;
+        }
+
+        const { data, error } = await SP.auth.register(
+          email.value.trim(),
+          password.value
+        );
+
+        if (error) throw error;
+
+        showMessage(
+          data?.session
+            ? "Kontot skapades och du är inloggad."
+            : "Kontot skapades. Kontrollera din e-post för bekräftelse."
+        );
+      } catch(error) {
+        showMessage(error.message || "Kunde inte skapa konto.", true);
+      }
+    };
+
+    document.getElementById("login").onclick = async () => {
+      try {
+        if (!email.value.trim() || !password.value) {
+          showMessage("Fyll i e-postadress och lösenord.", true);
+          return;
+        }
+
+        const { error } = await SP.auth.login(
+          email.value.trim(),
+          password.value
+        );
+
+        if (error) throw error;
+
+        showMessage("Du är inloggad.");
+      } catch(error) {
+        showMessage(error.message || "Kunde inte logga in.", true);
+      }
+    };
+
+    document.getElementById("reset").onclick = async () => {
+      try {
+        if (!email.value.trim()) {
+          showMessage("Ange din e-postadress först.", true);
+          return;
+        }
+
+        const { error } = await SP.auth.resetPassword(
+          email.value.trim()
+        );
+
+        if (error) throw error;
+
+        showMessage(
+          "Om adressen är registrerad får du ett mejl för lösenordsåterställning."
+        );
+      } catch(error) {
+        showMessage(error.message || "Kunde inte skicka återställningsmejl.", true);
+      }
+    };
+
+    document.getElementById("signOut").onclick = async () => {
+      try {
+        const { error } = await SP.auth.logout();
+
+        if (error) throw error;
+
+        showMessage("Du är utloggad.");
+      } catch(error) {
+        showMessage(error.message || "Kunde inte logga ut.", true);
+      }
+    };
+
   } catch(error) {
-    console.error("Kunde inte hämta användare:", error);
-    updateAccount(null);
+    console.error("Smart Platform startfel:", error);
+
+    grid.innerHTML =
+      '<p style="color:#ff9999">Kunde inte ladda Smart Platform. Kontrollera att config.js och smart-platform.js finns.</p>';
+
+    showMessage(error.message || "Ett fel uppstod vid laddning.", true);
   }
-
-  try {
-    SP.auth.onChange((event, session) => {
-      updateAccount(session?.user || null);
-    });
-  } catch(error) {
-    console.error("Kunde inte starta auth-lyssnaren:", error);
-  }
-
-  document.getElementById("register").onclick = async () => {
-    try {
-      if (!email.value.trim() || !password.value) {
-        showMessage("Fyll i e-postadress och lösenord.", true);
-        return;
-      }
-
-      const { data, error } = await SP.auth.register(
-        email.value.trim(),
-        password.value
-      );
-
-      if (error) throw error;
-
-      showMessage(
-        data?.session
-          ? "Kontot skapades och du är inloggad."
-          : "Kontot skapades. Kontrollera din e-post för bekräftelse."
-      );
-    } catch(error) {
-      showMessage(error.message || "Kunde inte skapa konto.", true);
-    }
-  };
-
-  document.getElementById("login").onclick = async () => {
-    try {
-      if (!email.value.trim() || !password.value) {
-        showMessage("Fyll i e-postadress och lösenord.", true);
-        return;
-      }
-
-      const { error } = await SP.auth.login(
-        email.value.trim(),
-        password.value
-      );
-
-      if (error) throw error;
-
-      showMessage("Du är inloggad.");
-    } catch(error) {
-      showMessage(error.message || "Kunde inte logga in.", true);
-    }
-  };
-
-  document.getElementById("reset").onclick = async () => {
-    try {
-      if (!email.value.trim()) {
-        showMessage("Ange din e-postadress först.", true);
-        return;
-      }
-
-      const { error } = await SP.auth.resetPassword(
-        email.value.trim()
-      );
-
-      if (error) throw error;
-
-      showMessage(
-        "Om adressen är registrerad får du ett mejl för lösenordsåterställning."
-      );
-    } catch(error) {
-      showMessage(error.message || "Kunde inte skicka återställningsmejl.", true);
-    }
-  };
-
-  document.getElementById("signOut").onclick = async () => {
-    try {
-      const { error } = await SP.auth.logout();
-
-      if (error) throw error;
-
-      showMessage("Du är utloggad.");
-    } catch(error) {
-      showMessage(error.message || "Kunde inte logga ut.", true);
-    }
-  };
 
 })();
 </script>
