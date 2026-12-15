@@ -42,8 +42,8 @@ window.SMART_PLATFORM_CONFIG = {
       description: "Fordon, service och underhåll.",
       url: "https://felixsorenson-crypto.github.io/FEX-Garage/",
       icon: "🚐",
-      active: false,
-      visible: false,
+      active: true,
+      visible: true,
       order: 5
     },
     {
