@@ -12,7 +12,7 @@ window.SMART_PLATFORM_CONFIG = {
       description: "Utforska världen och spara dina resmål.",
       url: "https://felixsorenson-crypto.github.io/World-Explorer/",
       icon: "🌍",
-      active: true,
+      active: false,
       visible: true,
       order: 4
     },
