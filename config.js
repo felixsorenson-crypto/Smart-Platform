@@ -23,7 +23,7 @@ window.SMART_PLATFORM_CONFIG = {
       url: "https://felixsorenson-crypto.github.io/FIRE/",
       icon: "📈",
       active: true,
-      visible: false,
+      visible: true,
       order: 2
     },
     {
@@ -43,8 +43,8 @@ window.SMART_PLATFORM_CONFIG = {
       url: "https://felixsorenson-crypto.github.io/FEX-Garage/",
       icon: "🚐",
       active: true,
-      visible: true,
-      order: 1
+      visible: false,
+      order: 5
     },
     {
       id: "min-ekonomi",
@@ -54,7 +54,7 @@ window.SMART_PLATFORM_CONFIG = {
       icon: "💰",
       active: true,
       visible: true,
-      order: 5
+      order: 1
     }
   ]
 };
