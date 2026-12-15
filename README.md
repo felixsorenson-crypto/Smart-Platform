@@ -1,1 +1,1 @@
-# Smart-Platform
+https://felixsorenson-crypto.github.io/Smart-Platform/
