@@ -23,7 +23,7 @@ window.SMART_PLATFORM_CONFIG = {
       url: "https://felixsorenson-crypto.github.io/FIRE/",
       icon: "📈",
       active: true,
-      visible: true,
+      visible: false,
       order: 2
     },
     {
